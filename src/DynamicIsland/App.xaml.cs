@@ -22,6 +22,14 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         if (Preview.TryRun()) { Exit(); return; } // design previews to PNG, then quit (see Preview.cs)
+        if (Environment.GetCommandLineArgs().Contains("--settings")) // dev: just the Settings window, beside a running island
+        {
+            Settings.Load();
+            _settings = new SettingsWindow();
+            _settings.Closed += (_, _) => Exit();
+            _settings.Activate();
+            return;
+        }
         _single = new Mutex(true, "Delos.SingleInstance", out bool first);
         _showSettings = new EventWaitHandle(false, EventResetMode.AutoReset, "Delos.ShowSettings");
         if (!first) // already running: opening the app again opens its Settings
