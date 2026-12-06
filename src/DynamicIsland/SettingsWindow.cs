@@ -20,7 +20,7 @@ public sealed class SettingsWindow : Window
 
     // The look follows the smart-home glass taste (taste/smart-glass-home): slate glass over a dark room, white 14% cards,
     // one blue (#0F84F1) only for "on", a solid white pill for "selected", radius 28 on panels and fully round controls.
-    static readonly Windows.UI.Color Accent = Windows.UI.Color.FromArgb(255, 0x0F, 0x84, 0xF1);
+    static readonly Windows.UI.Color Accent = Windows.UI.Color.FromArgb(255, 0x0A, 0x84, 0xFF);
     static Windows.UI.Color White(int percent) => Windows.UI.Color.FromArgb((byte)(255 * percent / 100), 255, 255, 255);
     static SolidColorBrush Brush(Windows.UI.Color c) => new(c);
 

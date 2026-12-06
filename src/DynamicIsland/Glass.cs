@@ -52,6 +52,7 @@ static class Glass
             ds.FillGeometry(shape, light);
         }
         if (washStrength > 0) DrawWash(ds, shape, rect, wash, washStrength);
+        DrawSheen(ds, shape, rect, expand);
         if (content is not null)
             using (ds.CreateLayer(1f, shape)) content(rect);
         if (background is null) ds.DrawGeometry(shape, White(26), 1f * s); // solid: a faint edge instead of the glass highlights
@@ -79,6 +80,17 @@ static class Glass
         ds.FillGeometry(shape, brush);
     }
 
+    /// <summary>Specular sheen: light from above-left pooling in the top of the glass, white 30% fading out by 55% of the way down.</summary>
+    static void DrawSheen(CanvasDrawingSession ds, CanvasGeometry shape, Rect rect, float expand)
+    {
+        using var brush = new CanvasRadialGradientBrush(ds, White((int)(77 * (0.5f + 0.5f * expand))), White(0))
+        {
+            Center = new Vector2((float)(rect.X + rect.Width * 0.3f), (float)(rect.Y - rect.Height * 0.1f)),
+            RadiusX = (float)rect.Width * 0.6f, RadiusY = (float)rect.Height * 0.8f,
+        };
+        ds.FillGeometry(shape, brush);
+    }
+
     static Color WithAlpha(Color c, float a) => ColorHelper.FromArgb((byte)Math.Clamp(a * 255, 0, 255), c.R, c.G, c.B);
 
     /// <summary>Soft halo around the island in the album's colour.</summary>
@@ -94,8 +106,8 @@ static class Glass
     {
         using var list = new CanvasCommandList(ds);
         using (var c = list.CreateDrawingSession()) c.FillGeometry(shape, Colors.Black);
-        using var shadow = new ShadowEffect { Source = list, BlurAmount = 12 * s, Optimization = EffectOptimization.Speed, ShadowColor = Gray((int)(110 * expand), 0) };
-        ds.DrawImage(shadow, 0, 6 * s);
+        using var shadow = new ShadowEffect { Source = list, BlurAmount = 16 * s, Optimization = EffectOptimization.Speed, ShadowColor = Gray((int)(41 * expand), 0) }; // lift is light, not shadow: black 16% at most
+        ds.DrawImage(shadow, 0, 8 * s);
     }
 
     static void DrawRefraction(CanvasDrawingSession ds, ICanvasImage background, CanvasGeometry shape, Rect rect, float r, float s, float expand)
@@ -119,7 +131,7 @@ static class Glass
             InterpolationMode = CanvasImageInterpolation.Linear,
         })
         using (var blur = new GaussianBlurEffect { Source = small, BlurAmount = (1.2f + 6 * expand) * s / k, BorderMode = EffectBorderMode.Hard, Optimization = EffectOptimization.Speed })
-        using (var sat = new SaturationEffect { Source = blur, Saturation = 1.4f })
+        using (var sat = new SaturationEffect { Source = blur, Saturation = 1.8f }) // Liquid Glass backdrop: saturate(1.8)
         using (var b = _blurred.CreateDrawingSession())
         {
             b.Clear(Colors.Transparent);
@@ -164,10 +176,10 @@ static class Glass
     {
         using var brush = new CanvasLinearGradientBrush(ds,
         [
-            new CanvasGradientStop { Position = 0f, Color = White(235) },
-            new CanvasGradientStop { Position = 0.3f, Color = White(50) },
-            new CanvasGradientStop { Position = 0.7f, Color = White(30) },
-            new CanvasGradientStop { Position = 1f, Color = White(170) },
+            new CanvasGradientStop { Position = 0f, Color = White(158) }, // 1.5px-style highlight on the lit top edge: white 62%
+            new CanvasGradientStop { Position = 0.3f, Color = White(66) }, // rim: white 26%
+            new CanvasGradientStop { Position = 0.7f, Color = White(66) },
+            new CanvasGradientStop { Position = 1f, Color = White(90) },
         ])
         {
             StartPoint = new Vector2((float)rect.Left, (float)rect.Top),
