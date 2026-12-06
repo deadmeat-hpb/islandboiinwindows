@@ -138,10 +138,17 @@ static class Squircle
     /// </summary>
     public static void ShapeWindow(nint hwnd, float radiusPx)
     {
-        if (!GetWindowRect(hwnd, out var wr)) return;
-        float w = wr.R - wr.L, h = wr.B - wr.T;
+        if (IsZoomed(hwnd)) { SetWindowRgn(hwnd, 0, true); return; } // maximised: square, edge to edge
+        if (!GetWindowRect(hwnd, out var wr) || !GetClientRect(hwnd, out var cr)) return;
+        // Cut to the client area, not the window rect: the window keeps a few pixels of sizing frame around its content,
+        // and once a region is set DWM stops hiding it, so it would show as a light strip down the sides and along the top.
+        var origin = new PT();
+        ClientToScreen(hwnd, ref origin);
+        // The top row of the client area is the window's 1px top sizing border (the title bar is drawn into the client area);
+        // with the region set it paints white, so start one pixel lower.
+        float x = origin.X - wr.L, y = origin.Y - wr.T + 1, w = cr.R - cr.L, h = cr.B - cr.T - 1;
         if (w < 2 || h < 2) return;
-        using var g = Create(CanvasDevice.GetSharedDevice(), 0, 0, w, h, radiusPx);
+        using var g = Create(CanvasDevice.GetSharedDevice(), x, y, w, h, radiusPx);
         float len = g.ComputePathLength();
         int n = Math.Clamp((int)len, 64, 4096);
         var pts = new PT[n];
@@ -152,4 +159,8 @@ static class Squircle
         }
         SetWindowRgn(hwnd, CreatePolygonRgn(pts, n, 2), true); // the system owns the region after this call
     }
+
+    [DllImport("user32.dll")] static extern bool GetClientRect(nint hWnd, out RECT r);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(nint hWnd, ref PT p);
+    [DllImport("user32.dll")] static extern bool IsZoomed(nint hWnd);
 }
