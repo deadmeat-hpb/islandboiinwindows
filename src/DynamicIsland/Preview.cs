@@ -56,7 +56,7 @@ static class Preview
         using var g = new Microsoft.Graphics.Canvas.Brushes.CanvasLinearGradientBrush(ds, Color.FromArgb(255, 40, 90, 160), Color.FromArgb(255, 120, 60, 150)) { StartPoint = new(0, 0), EndPoint = new(w, h) };
         ds.FillRectangle(0, 0, w, h, g);
         ds.FillRectangle(0, 0, w, 28, Color.FromArgb(255, 30, 30, 34));
-        for (int i = 0; i < 5; i++) ds.FillRoundedRectangle(24, 52 + i * 26, (w - 48) * (0.9f - i * 0.12f), 12, 6, 6, Color.FromArgb(150, 255, 255, 255));
+        for (int i = 0; i < 5; i++) ds.FillSmooth(24, 52 + i * 26, (w - 48) * (0.9f - i * 0.12f), 12, 6, 6, Color.FromArgb(150, 255, 255, 255));
         return rt;
     }
 
@@ -74,7 +74,7 @@ static class Preview
                 ds.Clear(Color.FromArgb(255, 70, 80, 95)); // a mid-tone desktop behind the glass
                 var pill = new Rect(20 * s, 20 * s, 360 * s, 72 * s);
                 var card = new Rect(20 * s, pill.Bottom + gap, w, ch);
-                foreach (var r in new[] { pill, card }) ds.FillRoundedRectangle(r, 30 * s, 30 * s, Color.FromArgb(235, 22, 22, 24));
+                foreach (var r in new[] { pill, card }) ds.FillSmooth(r, 30 * s, 30 * s, Color.FromArgb(235, 22, 22, 24));
                 NotificationView.Draw(ds, pill, s, note, 1);
                 NotificationView.DrawExpanded(ds, card, s, note, 1);
             }
@@ -109,8 +109,8 @@ static class Preview
                 ds.Clear(Color.FromArgb(255, 70, 80, 95));
                 var pill = new Rect(20 * s, 20 * s, 330 * s, ph);
                 var card = new Rect(20 * s, pill.Bottom + gap, w, ch);
-                ds.FillRoundedRectangle(pill, 29 * s, 29 * s, Color.FromArgb(235, 22, 22, 24));
-                ds.FillRoundedRectangle(card, 30 * s, 30 * s, Color.FromArgb(235, 22, 22, 24));
+                ds.FillSmooth(pill, 29 * s, 29 * s, Color.FromArgb(235, 22, 22, 24));
+                ds.FillSmooth(card, 30 * s, 30 * s, Color.FromArgb(235, 22, 22, 24));
                 HudView.Draw(ds, pill, s, e, 1);
                 if (HudView.HasCard(e.Kind)) HudView.DrawExpanded(ds, card, s, e, 1, null, []); // those have no card
             }
@@ -127,7 +127,7 @@ static class Preview
             {
                 ds.Clear(Color.FromArgb(255, 70, 80, 95));
                 var pill = new Rect(20 * s, 20 * s, 210 * s, 32 * s);
-                ds.FillRoundedRectangle(pill, 16 * s, 16 * s, Color.FromArgb(235, 22, 22, 24));
+                ds.FillSmooth(pill, 16 * s, 16 * s, Color.FromArgb(235, 22, 22, 24));
                 call.Draw(ds, pill, s, 1);
             }
             using var file = File.Create(Path.Combine(dir, $"call-{call.App}.png".ToLowerInvariant()));

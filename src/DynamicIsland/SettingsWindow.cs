@@ -43,10 +43,11 @@ public sealed class SettingsWindow : Window
         var pill = new Border
         {
             Child = _tabs, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 24),
-            Padding = new Thickness(7), Height = 54, CornerRadius = new CornerRadius(27),
+            Padding = new Thickness(7), Height = 54,
             Background = Brush(Windows.UI.Color.FromArgb(0xB3, 0x51, 0x5B, 0x63)), BorderBrush = Brush(White(14)), BorderThickness = new Thickness(1),
         };
 
+        Squircle.Clip(pill, 27); // G2 corners everywhere: a continuous curve, not a circular arc
         var body = new Grid();
         body.Children.Add(_scroll);
         body.Children.Add(pill);
@@ -92,6 +93,15 @@ public sealed class SettingsWindow : Window
         var size = new SizeInt32((int)(900 * scale), (int)(660 * scale));
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - size.Width) / 2, area.Y + (area.Height - size.Height) / 2, size.Width, size.Height));
+
+        // Window corners: DWM only draws circular arcs, so turn them off and cut the window to the G2 shape instead (and again on resize).
+        nint hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        int noRound = 1;
+        int noBorder = unchecked((int)0xFFFFFFFE); // DWM's 1px frame is a rectangle: it would show past the shaped corners
+        Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref noRound, 4);
+        Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_BORDER_COLOR, ref noBorder, 4);
+        AppWindow.Changed += (_, e) => { if (e.DidSizeChange) Squircle.ShapeWindow(hwnd, 28 * Native.GetDpiForWindow(hwnd) / 96f); };
+        Squircle.ShapeWindow(hwnd, 28 * scale);
     }
 
     /// <summary>Shows a page and moves the white "selected" pill to its tab. The tabs are rebuilt so each reads its resources fresh.</summary>
@@ -113,7 +123,8 @@ public sealed class SettingsWindow : Window
     {
         var none = Brush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
         var ink = Brush(Windows.UI.Color.FromArgb(255, 0x14, 0x18, 0x1B));
-        var b = new Button { Content = text, Padding = padding, FontSize = size, Height = height, CornerRadius = new CornerRadius(height / 2), MinHeight = 0, MinWidth = 0 };
+        var b = new Button { Content = text, Padding = padding, FontSize = size, Height = height, CornerRadius = new CornerRadius(0), MinHeight = 0, MinWidth = 0 };
+        Squircle.Clip(b, height / 2);
         var res = b.Resources;
         res["ButtonBackground"] = selected ? Brush(White(99)) : none;
         res["ButtonBackgroundPointerOver"] = selected ? Brush(White(99)) : Brush(White(12));
@@ -153,17 +164,20 @@ public sealed class SettingsWindow : Window
                     Toggle(s => s.StartWithWindows, (s, v) => s.StartWithWindows = v)));
                 page.Children.Add(Card("", "Show the island", "Turn the island off without quitting. The icon stays in the hidden icons so you can bring it back.",
                     Toggle(s => s.ShowIsland, (s, v) => s.ShowIsland = v)));
-                var quit = new Button { Content = "Quit" };
+                var quit = new Button { Content = "Quit", CornerRadius = new CornerRadius(0) };
+                Squircle.Clip(quit, Squircle.Pill);
                 quit.Click += (_, _) => App.Quit();
                 page.Children.Add(Card("", "Quit Delos", "Closes the island and its icon until you open the app again.", quit));
-                var resetAll = new Button { Content = "Reset" };
+                var resetAll = new Button { Content = "Reset", CornerRadius = new CornerRadius(0) };
+                Squircle.Clip(resetAll, Squircle.Pill);
                 resetAll.Click += async (_, _) =>
                 {
                     var ask = new ContentDialog
                     {
-                        XamlRoot = Content.XamlRoot, RequestedTheme = ElementTheme.Dark, CornerRadius = new CornerRadius(28), Title = "Reset all settings?", Content = "Every page goes back to how Delos came. The island's position stays.",
+                        XamlRoot = Content.XamlRoot, RequestedTheme = ElementTheme.Dark, Title = "Reset all settings?", Content = "Every page goes back to how Delos came. The island's position stays.",
                         PrimaryButtonText = "Reset", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close,
                     };
+                    ask.Opened += (_, _) => Squircle.ClipPart(ask, "BackgroundElement", 28);
                     if (await ask.ShowAsync() == ContentDialogResult.Primary) Settings.ResetAll();
                 };
                 page.Children.Add(Card("", "Reset all settings", "Back to the defaults on every page.", resetAll));
@@ -207,7 +221,8 @@ public sealed class SettingsWindow : Window
                 page.Children.Add(Card("", "Time format", null, Choice(["24-hour", "12-hour"], s => s.Clock24h ? 0 : 1, (s, i) => s.Clock24h = i == 0)));
                 page.Children.Add(Card("", "Show the date", "Beside the time on the resting island.", Toggle(s => s.ShowDate, (s, v) => s.ShowDate = v)));
                 page.Children.Add(Section("Position"));
-                var reset = new Button { Content = "Reset" };
+                var reset = new Button { Content = "Reset", CornerRadius = new CornerRadius(0) };
+                Squircle.Clip(reset, Squircle.Pill);
                 reset.Click += (_, _) => IslandWindow.Current?.ResetPosition();
                 page.Children.Add(Card("", "Centre the island", "Moves it back to the middle of the top edge. You can also drag it.", reset));
                 break;
@@ -229,7 +244,8 @@ public sealed class SettingsWindow : Window
                 name.Children.Add(new TextBlock { Text = $"Version {typeof(App).Assembly.GetName().Version?.ToString(3)}", Foreground = Brush(White(72)) });
                 head.Children.Add(name);
                 page.Children.Add(head);
-                var log = new Button { Content = "Open folder" };
+                var log = new Button { Content = "Open folder", CornerRadius = new CornerRadius(0) };
+                Squircle.Clip(log, Squircle.Pill);
                 log.Click += (_, _) => Open(Settings.Dir);
                 page.Children.Add(Card("", "Crash log and settings file", "Where the island writes errors and keeps your settings.", log));
                 var source = new HyperlinkButton { Content = "GitHub", NavigateUri = new Uri("https://github.com/deadmeat-hpb/delos") };
@@ -260,9 +276,10 @@ public sealed class SettingsWindow : Window
         };
         var icon = new Border
         {
-            Width = 44, Height = 44, CornerRadius = new CornerRadius(16), Background = Brush(White(14)), VerticalAlignment = VerticalAlignment.Center,
+            Width = 44, Height = 44, Background = Brush(White(14)), VerticalAlignment = VerticalAlignment.Center,
             Child = new FontIcon { Glyph = glyph, FontSize = 20, Foreground = Brush(White(100)) },
         };
+        Squircle.Clip(icon, 16);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = title, FontSize = 17, Foreground = Brush(White(100)), TextWrapping = TextWrapping.Wrap });
         if (description is not null)
@@ -281,10 +298,10 @@ public sealed class SettingsWindow : Window
             Background = Brush(White(12)),
             BorderBrush = Brush(White(8)),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(28),
             Padding = new Thickness(18, 14, 22, 14),
             MinHeight = 76,
         };
+        Squircle.Clip(card, 28);
         // Hover lifts the glass 6% white.
         card.PointerEntered += (_, _) => card.Background = Brush(White(18));
         card.PointerExited += (_, _) => card.Background = Brush(White(12));
@@ -315,7 +332,13 @@ public sealed class SettingsWindow : Window
     FrameworkElement Choice(string[] items, Func<Settings, int> get, Action<Settings, int> set)
     {
         if (items.Sum(i => i.Length) <= 28) return Segmented(items, get, set);
-        var c = new ComboBox { MinWidth = 170, CornerRadius = new CornerRadius(20) };
+        var c = new ComboBox { MinWidth = 170, CornerRadius = new CornerRadius(0) };
+        Squircle.Clip(c, Squircle.Pill);
+        c.DropDownOpened += (_, _) => // the list opens in a popup of its own
+        {
+            foreach (var p in Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(c.XamlRoot))
+                if (p.Child is not null) Squircle.ClipPart(p.Child, "PopupBorder", 20);
+        };
         foreach (var i in items) c.Items.Add(i);
         c.SelectedIndex = get(Settings.Current);
         c.SelectionChanged += (_, _) => { if (!_syncing && c.SelectedIndex >= 0 && c.SelectedIndex != get(Settings.Current)) Settings.Update(s => set(s, c.SelectedIndex)); };
@@ -326,7 +349,8 @@ public sealed class SettingsWindow : Window
     Border Segmented(string[] items, Func<Settings, int> get, Action<Settings, int> set)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        var box = new Border { Child = row, Padding = new Thickness(5), Height = 44, CornerRadius = new CornerRadius(22), Background = Brush(Windows.UI.Color.FromArgb(0x2E, 0, 0, 0)) };
+        var box = new Border { Child = row, Padding = new Thickness(5), Height = 44, Background = Brush(Windows.UI.Color.FromArgb(0x2E, 0, 0, 0)) };
+        Squircle.Clip(box, 22);
         void Build()
         {
             row.Children.Clear();

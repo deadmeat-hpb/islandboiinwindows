@@ -208,7 +208,7 @@ static class Glass
     {
         float left = (float)rect.Left, right = (float)rect.Right, top = (float)rect.Top;
         float fv = MathF.Min(f, MathF.Max((float)rect.Height - r, 1)); // same shoulders on the thin bar, the pill and the card
-        using var body = CanvasGeometry.CreateRoundedRectangle(rc, left, top - r, right - left, (float)rect.Height + r, r, r); // top corners sit above the screen edge, so it's square there
+        using var body = Squircle.Create(rc, left, top - 2 * r, right - left, (float)rect.Height + 2 * r, r); // top corners sit well above the screen edge, so it's square there
         using var band = CanvasGeometry.CreateRectangle(rc, left - f, top - 1, right - left + 2 * f, fv + 1);
         using var l = CanvasGeometry.CreateEllipse(rc, left - f, top + fv, f, fv); // carves the concave shoulders
         using var rr = CanvasGeometry.CreateEllipse(rc, right + f, top + fv, f, fv);
@@ -229,6 +229,6 @@ static class Glass
     {
         var inner = new Rect(rect.X + inset, rect.Y + inset, Math.Max(0, rect.Width - 2 * inset), Math.Max(0, rect.Height - 2 * inset));
         float ri = MathF.Max(0, r - inset);
-        return CanvasGeometry.CreateRoundedRectangle(rc, inner, ri, ri);
+        return Squircle.Create(rc, inner, ri);
     }
 }

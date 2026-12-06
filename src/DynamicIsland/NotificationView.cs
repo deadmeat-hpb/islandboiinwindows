@@ -208,7 +208,7 @@ static partial class NotificationView
                 using var layout = new CanvasTextLayout(ds, text, msg, tw - 24 * s, bottom - top - 44 * s);
                 float bh = MathF.Min((float)layout.LayoutBounds.Height, bottom - top - 44 * s) + 16 * s;
                 var bubble = new Rect(x + pad, top + 28 * s, MathF.Min((float)layout.LayoutBounds.Width + 24 * s, tw), bh);
-                ds.FillRoundedRectangle(bubble, 14 * s, 14 * s, Tint(accent, 0.20f * a));
+                ds.FillSmooth(bubble, 14 * s, 14 * s, Tint(accent, 0.20f * a));
                 using (ds.CreateLayer(1f, bubble)) ds.DrawTextLayout(layout, (float)bubble.X + 12 * s, (float)bubble.Y + 8 * s, White(0.92f * a));
                 break;
             }
@@ -232,7 +232,7 @@ static partial class NotificationView
                     using var ctl = new CanvasTextLayout(ds, status, chip, tw, 22 * s);
                     float chw = (float)ctl.LayoutBounds.Width + 20 * s;
                     var cr = new Rect(x + w - pad - chw, y + 14 * s, chw, 22 * s);
-                    ds.FillRoundedRectangle(cr, 11 * s, 11 * s, Tint(ClaudeOrange, 0.22f * a));
+                    ds.FillSmooth(cr, 11 * s, 11 * s, Tint(ClaudeOrange, 0.22f * a));
                     ds.DrawText(status, cr, Tint(ClaudeOrange, a), chip);
                 }
                 var title = Format(15 * s, FontWeights.SemiBold);
@@ -244,8 +244,8 @@ static partial class NotificationView
                     using var layout = new CanvasTextLayout(ds, n.Body, text, tw - 28 * s, ph - 16 * s);
                     float bh = MathF.Min((float)layout.LayoutBounds.Height, ph - 16 * s) + 16 * s;
                     var panel = new Rect(x + pad, py, tw, bh);
-                    ds.FillRoundedRectangle(panel, 10 * s, 10 * s, White(0.06f * a));
-                    ds.FillRoundedRectangle(x + pad, py, 3 * s, bh, 1.5f * s, 1.5f * s, Tint(ClaudeOrange, 0.9f * a));
+                    ds.FillSmooth(panel, 10 * s, 10 * s, White(0.06f * a));
+                    ds.FillSmooth(x + pad, py, 3 * s, bh, 1.5f * s, 1.5f * s, Tint(ClaudeOrange, 0.9f * a));
                     using (ds.CreateLayer(1f, panel)) ds.DrawTextLayout(layout, x + pad + 16 * s, py + 8 * s, White(0.85f * a));
                 }
                 break;
@@ -265,7 +265,7 @@ static partial class NotificationView
             }
             case NoteKind.Calendar: // accent bar, title, time + countdown, location
             {
-                ds.FillRoundedRectangle(x + pad, top + 2 * s, 4 * s, bottom - top - 4 * s, 2 * s, 2 * s, Tint(accent, 0.9f * a));
+                ds.FillSmooth(x + pad, top + 2 * s, 4 * s, bottom - top - 4 * s, 2 * s, 2 * s, Tint(accent, 0.9f * a));
                 float cx = x + pad + 14 * s, cw = tw - 14 * s;
                 var title = Format(16 * s, FontWeights.SemiBold);
                 var detail = Format(13 * s, FontWeights.Normal);
@@ -306,9 +306,9 @@ static partial class NotificationView
                 {
                     var (sw, sh) = ShotSize(img);
                     var dest = new Rect(x + (float)r.Width / 2 - sw * s / 2, top + 48 * s, sw * s, sh * s);
-                    ds.FillRoundedRectangle(new Rect(x + pad, dest.Y, tw, dest.Height), 12 * s, 12 * s, White(0.05f * a)); // a soft tray behind narrow snips
+                    ds.FillSmooth(new Rect(x + pad, dest.Y, tw, dest.Height), 12 * s, 12 * s, White(0.05f * a)); // a soft tray behind narrow snips
                     MediaView.DrawArt(ds, img, dest, 12 * s, a);
-                    ds.DrawRoundedRectangle(dest, 12 * s, 12 * s, White(0.18f * a), 1 * s);
+                    ds.DrawSmooth(dest, 12 * s, 12 * s, White(0.18f * a), 1 * s);
                 }
                 break;
             }
@@ -351,7 +351,7 @@ static partial class NotificationView
                     var chip = Format(12 * s, FontWeights.SemiBold, h: CanvasHorizontalAlignment.Center, v: CanvasVerticalAlignment.Center);
                     using var tl = new CanvasTextLayout(ds, b.Chip, chip, cw, chipH);
                     var cr = new Rect(tx, top + 24 * s + bodyH + 10 * s, (float)tl.LayoutBounds.Width + 22 * s, chipH);
-                    ds.FillRoundedRectangle(cr, chipH / 2, chipH / 2, Tint(b.Color, 0.22f * a));
+                    ds.FillSmooth(cr, chipH / 2, chipH / 2, Tint(b.Color, 0.22f * a));
                     ds.DrawText(b.Chip, cr, Tint(b.Color, a), chip);
                 }
                 break;
@@ -449,9 +449,9 @@ static partial class NotificationView
         double k = Math.Max(dest.Width / img.Size.Width, dest.Height / img.Size.Height);
         double sw = dest.Width / k, sh = dest.Height / k;
         var src = new Rect((img.Size.Width - sw) / 2, (img.Size.Height - sh) / 2, sw, sh);
-        using var clip = Microsoft.Graphics.Canvas.Geometry.CanvasGeometry.CreateRoundedRectangle(ds, dest, radius, radius);
+        using var clip = Squircle.Create(ds, dest, radius);
         using (ds.CreateLayer(a, clip)) ds.DrawImage(img, dest, src);
-        ds.DrawRoundedRectangle(dest, radius, radius, White(0.22f * a), 1 * s);
+        ds.DrawSmooth(dest, radius, radius, White(0.22f * a), 1 * s);
     }
 
     static bool Says(string text, string pattern) => Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase);

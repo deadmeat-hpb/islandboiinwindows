@@ -30,7 +30,7 @@ static class MediaView
             float h = !m.Playing ? 3 * s
                 : Settings.Current.Lively ? (0.3f + 0.7f * MathF.Abs(MathF.Sin((float)time * (5 + i * 1.7f) + i))) * 14 * s
                 : (i is 1 or 3 ? 0.85f : 0.5f) * 14 * s; // Animations reduced/off: a still waveform, so the pill needn't redraw 30 times a second
-            ds.FillRoundedRectangle(x0 + i * 6 * s, cy - h / 2, 3 * s, h, 1.5f * s, 1.5f * s, White(0.85f * a));
+            ds.FillSmooth(x0 + i * 6 * s, cy - h / 2, 3 * s, h, 1.5f * s, 1.5f * s, White(0.85f * a));
         }
     }
 
@@ -112,8 +112,8 @@ static class MediaView
         float ct = m.TransitionT; var c0 = m.PrevAccent; var c1 = m.Accent;
         byte Mix(byte p, byte q) => (byte)((p + (q - p) * ct) * 0.75f + 255 * 0.25f); // lightened so it reads on the dark glass
         Color Accent(float al) => ColorHelper.FromArgb((byte)Math.Clamp(al * 255, 0, 255), Mix(c0.R, c1.R), Mix(c0.G, c1.G), Mix(c0.B, c1.B));
-        ds.FillRoundedRectangle(px, py, pw, 4 * s, 2 * s, 2 * s, White(0.25f * a)); // neutral track
-        ds.FillRoundedRectangle(px, py, pw * f, 4 * s, 2 * s, 2 * s, Accent(0.95f * a));
+        ds.FillSmooth(px, py, pw, 4 * s, 2 * s, 2 * s, White(0.25f * a)); // neutral track
+        ds.FillSmooth(px, py, pw * f, 4 * s, 2 * s, 2 * s, Accent(0.95f * a));
         float filled = pw * f;
         if (filled > 2 * s)
         {
@@ -129,7 +129,7 @@ static class MediaView
                     new CanvasGradientStop { Position = 0.5f, Color = White(0.45f * a) },
                     new CanvasGradientStop { Position = 1f, Color = White(0) },
                 ]) { StartPoint = new Vector2(cx, 0), EndPoint = new Vector2(cx + band, 0) };
-                using var clip = CanvasGeometry.CreateRoundedRectangle(ds, px, py, filled, 4 * s, 2 * s, 2 * s);
+                using var clip = Squircle.Create(ds, px, py, filled, 4 * s, 2 * s);
                 ds.FillGeometry(clip, sheen);
             }
             // ...into a small light head riding the playhead: near-white core, album-colour bloom a few px wide.
@@ -297,8 +297,8 @@ static class MediaView
 
     public static void DrawArt(CanvasDrawingSession ds, CanvasBitmap? art, Rect dest, float radius, float a)
     {
-        if (art is null) { ds.FillRoundedRectangle(dest, radius, radius, White(0.15f * a)); return; }
-        using var clip = CanvasGeometry.CreateRoundedRectangle(ds, dest, radius, radius);
+        if (art is null) { ds.FillSmooth(dest, radius, radius, White(0.15f * a)); return; }
+        using var clip = Squircle.Create(ds, dest, radius);
         using (ds.CreateLayer(a, clip)) ds.DrawImage(art, dest, art.Bounds);
     }
 }

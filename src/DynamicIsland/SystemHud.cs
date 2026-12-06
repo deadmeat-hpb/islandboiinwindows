@@ -573,15 +573,15 @@ static class HudView
                 string detail = e.Kind == HudKind.Volume ? (muted ? "Muted · " : "") + (hud?.OutputName ?? "") : "Built-in display";
                 ds.DrawText(detail, new Rect(tx, r.Y + 34 * s, tw, 18 * s), W(0.55f), sub);
                 var b = Slider(r, s);
-                ds.FillRoundedRectangle(b, 4 * s, 4 * s, W(0.18f));
-                ds.FillRoundedRectangle(new Rect(b.X, b.Y, b.Width * level, b.Height), 4 * s, 4 * s, T(0.95f));
+                ds.FillSmooth(b, 4 * s, 4 * s, W(0.18f));
+                ds.FillSmooth(new Rect(b.X, b.Y, b.Width * level, b.Height), 4 * s, 4 * s, T(0.95f));
                 ds.FillCircle((float)(b.X + b.Width * level), (float)(b.Y + b.Height / 2), (Drag is null ? 7 : 8) * s, W(1));
                 ds.DrawText($"{(int)MathF.Round(level * 100)}%", new Rect(b.Right + 8 * s, b.Y - 10 * s, 44 * s, 28 * s), W(0.9f), value);
                 if (e.Kind == HudKind.Volume)
                     for (int i = 0; i < Rows(outputs.Count); i++)
                     {
                         var row = Row(r, s, i); var o = outputs[i];
-                        if (o.IsDefault) ds.FillRoundedRectangle(row, 8 * s, 8 * s, T(0.16f));
+                        if (o.IsDefault) ds.FillSmooth(row, 8 * s, 8 * s, T(0.16f));
                         ds.DrawText(o.IsDefault ? "" : "", new Rect(row.X + 4 * s, row.Y, 24 * s, row.Height), W(o.IsDefault ? 0.95f : 0.5f), glyph);
                         var name = Fonts.Shared(new CanvasTextFormat { FontFamily = Fonts.Inter(Microsoft.UI.Text.FontWeights.Medium), FontSize = 12.5f * s, FontWeight = Microsoft.UI.Text.FontWeights.Medium, VerticalAlignment = CanvasVerticalAlignment.Center, WordWrapping = CanvasWordWrapping.NoWrap, TrimmingGranularity = CanvasTextTrimmingGranularity.Character });
                         ds.DrawText(o.Name, new Rect(row.X + 34 * s, row.Y, row.Width - 40 * s, row.Height), W(o.IsDefault ? 1 : 0.7f), name);
@@ -653,7 +653,7 @@ static class HudView
                 for (int i = 0; i < 5; i++)
                 {
                     float bh = (8 + i * 6) * s, bx = x + pad + i * 11 * s, by = rowY + 38 * s;
-                    ds.FillRoundedRectangle(bx, by - bh, 7 * s, bh, 2.5f * s, 2.5f * s, i < bars ? Tint(c, a) : W(0.16f));
+                    ds.FillSmooth(bx, by - bh, 7 * s, bh, 2.5f * s, 2.5f * s, i < bars ? Tint(c, a) : W(0.16f));
                 }
                 ds.DrawText(Signal(e.Level), new Rect(x + pad + 64 * s, rowY, 130 * s, rowH), W(1), Text(22 * s, Microsoft.UI.Text.FontWeights.SemiBold, CanvasVerticalAlignment.Center));
                 break;
@@ -692,10 +692,10 @@ static class HudView
         level = Math.Clamp(level, 0, 1);
         float rad = (float)r.Height * 0.3f, inset = 2.5f * s;
         var fill = level <= 0.2f && !charging ? ColorHelper.FromArgb(255, 255, 90, 80) : c;
-        ds.DrawRoundedRectangle(r, rad, rad, ColorHelper.FromArgb((byte)(110 * a), 255, 255, 255), 1.5f * s);
-        ds.FillRoundedRectangle((float)r.Right + 2 * s, (float)(r.Y + r.Height * 0.32), 2.5f * s, (float)r.Height * 0.36f, 1 * s, 1 * s, ColorHelper.FromArgb((byte)(110 * a), 255, 255, 255));
+        ds.DrawSmooth(r, rad, rad, ColorHelper.FromArgb((byte)(110 * a), 255, 255, 255), 1.5f * s);
+        ds.FillSmooth((float)r.Right + 2 * s, (float)(r.Y + r.Height * 0.32), 2.5f * s, (float)r.Height * 0.36f, 1 * s, 1 * s, ColorHelper.FromArgb((byte)(110 * a), 255, 255, 255));
         var inner = new Rect(r.X + inset, r.Y + inset, Math.Max(0, (r.Width - 2 * inset) * level), r.Height - 2 * inset);
-        if (inner.Width > 0) ds.FillRoundedRectangle(inner, rad * 0.6f, rad * 0.6f, Tint(fill, a));
+        if (inner.Width > 0) ds.FillSmooth(inner, rad * 0.6f, rad * 0.6f, Tint(fill, a));
         if (!charging) return;
         using var bolt = new CanvasTextFormat { FontFamily = "Segoe Fluent Icons", FontSize = (float)r.Height * 0.75f, HorizontalAlignment = CanvasHorizontalAlignment.Center, VerticalAlignment = CanvasVerticalAlignment.Center };
         ds.DrawText("\uE945", r, ColorHelper.FromArgb((byte)(255 * a), 255, 255, 255), bolt);
@@ -722,7 +722,7 @@ static class HudView
 
     public static void DrawButton(CanvasDrawingSession ds, Rect b, float s, string text, float a)
     {
-        ds.FillRoundedRectangle(b, (float)b.Height / 2, (float)b.Height / 2, ColorHelper.FromArgb((byte)(34 * a), 255, 255, 255));
+        ds.FillSmooth(b, (float)b.Height / 2, (float)b.Height / 2, ColorHelper.FromArgb((byte)(34 * a), 255, 255, 255));
         var f = Fonts.Shared(new CanvasTextFormat { FontFamily = Fonts.Inter(Microsoft.UI.Text.FontWeights.Medium), FontSize = 12 * s, FontWeight = Microsoft.UI.Text.FontWeights.Medium, HorizontalAlignment = CanvasHorizontalAlignment.Center, VerticalAlignment = CanvasVerticalAlignment.Center, WordWrapping = CanvasWordWrapping.NoWrap });
         ds.DrawText(text, b, ColorHelper.FromArgb((byte)(235 * a), 255, 255, 255), f);
     }
@@ -751,8 +751,8 @@ static class HudView
         if (e.Text.Length == 0) // level bar (volume, brightness)
         {
             float barW = right - left - (e.Value.Length > 0 ? 40 * s : 0);
-            ds.FillRoundedRectangle(left, cy - 3 * s, barW, 6 * s, 3 * s, 3 * s, track);
-            ds.FillRoundedRectangle(left, cy - 3 * s, barW * Math.Clamp(e.Level, 0, 1), 6 * s, 3 * s, 3 * s, tint);
+            ds.FillSmooth(left, cy - 3 * s, barW, 6 * s, 3 * s, 3 * s, track);
+            ds.FillSmooth(left, cy - 3 * s, barW * Math.Clamp(e.Level, 0, 1), 6 * s, 3 * s, 3 * s, tint);
             if (e.Value.Length > 0)
                 ds.DrawText(e.Value, new Rect(right - 36 * s, cy - 12 * s, 36 * s, 24 * s), white, label);
             return;
@@ -775,7 +775,7 @@ static class HudView
             for (int i = 0; i < 5; i++)
             {
                 float bh = (5 + i * 3.5f) * s, bx = right - 30 * s + i * 6 * s;
-                ds.FillRoundedRectangle(bx, cy + 9 * s - bh, 4 * s, bh, 1.5f * s, 1.5f * s, i < bars ? Tint(c, a) : track);
+                ds.FillSmooth(bx, cy + 9 * s - bh, 4 * s, bh, 1.5f * s, 1.5f * s, i < bars ? Tint(c, a) : track);
             }
             return;
         }
