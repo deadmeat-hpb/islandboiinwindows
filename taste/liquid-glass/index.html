@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Liquid Glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+<style>
+  :root { --canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
+  :root {
+    --taste-ground: #ffffff;
+    --taste-ground-soft: #f5f5f7;
+    --taste-ink: #1d1d1f;
+    --taste-ink-soft: #6e6e73;
+    --taste-ink-glass: rgba(255,255,255,.92);
+    --taste-ink-glass-soft: rgba(255,255,255,.62);
+    --taste-accent: #0a84ff;
+    --taste-link: #0066cc;
+    --taste-glass: rgba(255,255,255,.14);
+    --taste-glass-clear: rgba(255,255,255,.06);
+    --taste-blur: blur(18px) saturate(1.8);
+    --taste-rim: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 1.5px 0 rgba(255,255,255,.62), inset 0 -1px 0 rgba(0,0,0,.08);
+    --taste-lift: 0 8px 32px rgba(0,0,0,.16);
+    --taste-wall: radial-gradient(55% 65% at 14% 18%, #ff7e5f 0, transparent 62%), radial-gradient(50% 60% at 88% 22%, #4f8bff 0, transparent 62%), radial-gradient(65% 65% at 62% 98%, #2fd0ae 0, transparent 62%), radial-gradient(45% 50% at 28% 85%, #b06bff 0, transparent 62%), #1b2342;
+    --taste-sans: Inter, "SF Pro Text", "Segoe UI Variable", system-ui, sans-serif;
+    --taste-radius: 30px;
+    --taste-spring: cubic-bezier(.3,1.4,.4,1);
+    --taste-ease: cubic-bezier(.4,0,.25,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Liquid Glass
+Source:   https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/ · captured 2026-12-06
+          source.png is the reference: not committed, remove it before sharing
+          The page itself is a press release (white, SF Pro, one blue link); its type, inks and one measured glass value (nav bar
+          backdrop-filter saturate(1.8) blur(20px)) are measured. The glass recipe, rim, springs and radii are read by eye (≈) from
+          the product renders and Apple's published Liquid Glass description, scaled to Delos (an island ≈ 340 wide).
+Feels:    bright, weightless and wet: translucent capsules that lens the colour behind them, lit from above, springing when touched
+Rules:    - Glass = white 14% over backdrop blur(18px) saturate(1.8); rim 1px white 26%, plus a 1.5px white 62% top highlight
+          - Shapes are capsules (radius = half the height); panels 30; a nested radius = parent radius − padding, always concentric
+          - Ink on glass white 92% / 62%; on light grounds #1d1d1f / #6e6e73; one blue #0a84ff for "on" and "selected" only
+          - Depth is light, not shadow: 0 8px 32px black 16% at most, a 1px black 8% bottom edge; glass never sits on glass
+          - Motion is a spring: 350ms cubic-bezier(.3,1.4,.4,1), overshoot ≤6%; pressed glass scales 1.06 and brightens to white 22%
+          - Type 17/25 at 400, tracking -0.022em; headings 600 at 19–24 with +0.01em; sentence case, never uppercase on glass
+Swaps:    SF Pro Display / Text (Apple, licensed) → Inter
+Avoid:    hard borders, grey or opaque card fills, shadows above black 16%, a second accent colour, glass stacked in glass, flat blur with no saturate
+-->
+
+<template id="source" data-name="Source · Apple newsroom, Liquid Glass announcement" data-w="720">
+  <style>
+    :host { display: block; background: #fff; color: #6e6e73; font: 12px/16px var(--taste-sans); }
+    img { display: block; width: 100%; height: auto; }
+    p { margin: 0; padding: 10px 14px; }
+  </style>
+  <img src="source.png" alt="The reference: the newsroom page announcing Liquid Glass">
+  <p>source.png · 1440×900 first desktop screen · apple.com/newsroom · comparison only</p>
+</template>
+
+<template id="palette" data-name="Palette · white page, ink greys, one blue, glass over colour" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 18px 16px; margin-top: 22px; }
+    .keys i { display: block; width: 36px; height: 22px; border-radius: 11px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+    .role { color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:46;background:#fff"></div><div style="flex:18;background:#f5f5f7"></div><div style="flex:14;background:#1d1d1f"></div><div style="flex:7;background:#6e6e73"></div><div style="flex:5;background:#0066cc"></div><div style="flex:10;background:linear-gradient(90deg,#ff7e5f,#b06bff,#4f8bff,#2fd0ae)"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#fff"></i>#ffffff<div class="role">ground · page, 46%</div></div>
+      <div><i style="background:#f5f5f7"></i>#f5f5f7<div class="role">fill · image band, 18%</div></div>
+      <div><i style="background:#1d1d1f"></i>#1d1d1f<div class="role">ink · body, headlines</div></div>
+      <div><i style="background:#6e6e73"></i>#6e6e73<div class="role">ink · captions, dates</div></div>
+      <div><i style="background:#0066cc"></i>#0066cc<div class="role">link · on light</div></div>
+      <div><i style="background:#0a84ff"></i>#0a84ff<div class="role">accent · on, selected, on glass</div></div>
+      <div><i style="background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)"></i>white 14%<div class="role">glass fill (6% clear)</div></div>
+      <div><i style="background:linear-gradient(90deg,#ff7e5f,#b06bff,#4f8bff,#2fd0ae)"></i>wallpaper hues<div class="role">what glass borrows from behind</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Inter standing in for SF Pro" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .aa { font-size: 108px; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
+    .fam { margin-top: 6px; font-size: 13px; color: var(--taste-ink-soft); }
+    .abc { margin-top: 18px; font-size: 19px; line-height: 27px; letter-spacing: .012em; word-break: break-all; }
+    .w { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 1px solid rgba(0,0,0,.08); font-size: 17px; }
+    .w small { font-size: 12px; color: var(--taste-ink-soft); font-weight: 400; letter-spacing: -.01em; }
+  </style>
+  <div class="wrap">
+    <div class="aa">Aa</div>
+    <div class="fam">Inter · swap for SF Pro Display and SF Pro Text (Apple, licensed)</div>
+    <div class="abc">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp; — “ ”</div>
+    <div style="margin-top:20px">
+      <div class="w" style="font-weight:400">Body copy and captions<small>400 · text 17/25, captions 12/16</small></div>
+      <div class="w" style="font-weight:500">Subheads and controls<small>500 · 24/28, control labels 15</small></div>
+      <div class="w" style="font-weight:600">Headings on glass<small>600 · 19–24, +0.01em</small></div>
+      <div class="w" style="font-weight:700">Display headline<small>700 · 40/44, -0.02em</small></div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · press release to glass label" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px 28px; }
+    .r { padding: 11px 0; border-top: 1px solid rgba(0,0,0,.08); }
+    .r:first-child { border-top: 0; padding-top: 0; }
+    .r small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 15px; color: var(--taste-ink-soft); letter-spacing: 0; font-weight: 400; }
+  </style>
+  <div class="wrap">
+    <div class="r"><div style="font:700 40px/44px var(--taste-sans);letter-spacing:-.02em">A new material for software</div><small>display · 700 · 40/44 · -0.02em</small></div>
+    <div class="r"><div style="font:500 24px/28px var(--taste-sans);letter-spacing:.009em">More focus on your content</div><small>deck · 500 · 24/28 · +0.009em</small></div>
+    <div class="r"><div style="font:600 19px/23px var(--taste-sans);letter-spacing:.012em">Controls that float above the page</div><small>heading · 600 · 19/23 · +0.012em</small></div>
+    <div class="r"><div style="font:400 17px/25px var(--taste-sans);letter-spacing:-.022em">Translucent material reflects and refracts its surroundings.</div><small>body · 400 · 17/25 · -0.022em</small></div>
+    <div class="r"><div style="font:600 15px/20px var(--taste-sans);letter-spacing:-.016em">Selected, pressed, done</div><small>control label · 600 · 15/20 · -0.016em</small></div>
+    <div class="r"><div style="font:400 12px/16px var(--taste-sans);letter-spacing:-.01em;color:var(--taste-ink-soft)">The new design extends across every platform.</div><small>caption · 400 · 12/16 · -0.01em</small></div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · a lens of glass drifting over colour" data-w="880" data-h="460">
+  <style>
+    :host { display: block; height: 100%; overflow: hidden; background: var(--taste-wall); position: relative; font-family: var(--taste-sans); }
+    .art { position: absolute; inset: 0; }
+    .art b { position: absolute; border-radius: 50%; }
+    .t { position: absolute; left: 56px; top: 54px; color: #fff; font: 700 56px/60px var(--taste-sans); letter-spacing: -.025em; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+    .t span { display: block; font: 500 20px/28px var(--taste-sans); letter-spacing: .009em; opacity: .85; margin-top: 12px; }
+    .lens { position: absolute; left: 0; top: 0; width: 330px; height: 150px; border-radius: 75px; background: var(--taste-glass); backdrop-filter: url(#refract) var(--taste-blur); -webkit-backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim), var(--taste-lift); animation: drift 11s ease-in-out infinite; }
+    .lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 30% -10%, rgba(255,255,255,.34), transparent 55%); pointer-events: none; }
+    .lens p { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: var(--taste-ink-glass); font: 600 22px/26px var(--taste-sans); letter-spacing: .01em; z-index: 1; }
+    @keyframes drift { 0% { transform: translate(60px,250px) scale(1); } 30% { transform: translate(300px,120px) scale(1.06,.94); } 55% { transform: translate(500px,230px) scale(.95,1.05); } 80% { transform: translate(180px,290px) scale(1.04,.96); } 100% { transform: translate(60px,250px) scale(1); } }
+    .pause { position: absolute; right: 16px; bottom: 16px; border: 0; border-radius: 999px; padding: 8px 16px; font: 600 13px/16px var(--taste-sans); color: var(--taste-ink-glass); background: var(--taste-glass); backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim); cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    :host(.paused) .lens { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { .lens { animation: none; transform: translate(300px,150px); } }
+  </style>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <filter id="refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='150'%3E%3Cdefs%3E%3ClinearGradient id='x' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23f00'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230f0'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='330' height='150' fill='%23808080'/%3E%3Crect width='330' height='150' fill='url(%23x)'/%3E%3Crect width='330' height='150' fill='url(%23y)' style='mix-blend-mode:screen'/%3E%3C/svg%3E" x="0" y="0" width="330" height="150" result="map"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs></svg>
+  <div class="art">
+    <b style="width:320px;height:320px;right:-60px;top:-90px;background:radial-gradient(circle at 35% 30%,#ffd36b,#ff7e5f 60%,transparent 72%)"></b>
+    <b style="width:240px;height:240px;left:380px;top:210px;background:radial-gradient(circle at 40% 35%,#9ff0ff,#2fd0ae 55%,transparent 72%)"></b>
+    <b style="width:200px;height:200px;left:30px;top:250px;background:radial-gradient(circle at 40% 35%,#e0b8ff,#7a5cff 55%,transparent 72%)"></b>
+    <div class="t">A new material<span>It lenses what is behind it, and moves like liquid.</span></div>
+  </div>
+  <div class="lens"><p>Now playing</p></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>taste.setup('signature', (root) => {
+  const b = root.querySelector('.pause'), host = root.host || root;
+  const on = () => { const p = host.classList.toggle('paused'); b.textContent = p ? 'Play' : 'Pause'; };
+  b.addEventListener('click', on); return () => b.removeEventListener('click', on);
+})</script>
+
+<template id="materials" data-name="Surfaces · regular, clear and tinted glass" data-w="640" data-h="260">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-wall); position: relative; font-family: var(--taste-sans); }
+    .row { position: absolute; inset: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .s { border-radius: var(--taste-radius); box-shadow: var(--taste-rim), var(--taste-lift); backdrop-filter: var(--taste-blur); display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; color: var(--taste-ink-glass); font: 600 17px/22px var(--taste-sans); letter-spacing: .01em; position: relative; overflow: hidden; }
+    .s::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 30% -10%, rgba(255,255,255,.3), transparent 55%); pointer-events: none; }
+    .s small { display: block; font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-glass-soft); letter-spacing: -.01em; margin-top: 2px; }
+    .a { background: var(--taste-glass); }
+    .b { background: var(--taste-glass-clear); }
+    .c { background: rgba(10,132,255,.34); }
+  </style>
+  <div class="row">
+    <div class="s a">Regular<small>white 14%, blur 18</small></div>
+    <div class="s b">Clear<small>white 6%, over media</small></div>
+    <div class="s c">Tinted<small>blue 34%, for one action</small></div>
+  </div>
+</template>
+
+<template id="buttons" data-name="Button · glass capsule, rest, hover, press, focus, selected, disabled" data-w="640" data-h="300">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-wall); font-family: var(--taste-sans); }
+    .g { position: absolute; inset: 0; padding: 30px 32px; display: grid; grid-template-columns: repeat(3, auto); gap: 22px 18px; align-content: center; justify-content: start; }
+    button { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; height: 48px; padding: 0 26px; border-radius: 999px; background: var(--taste-glass); backdrop-filter: var(--taste-blur); -webkit-backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim), 0 4px 16px rgba(0,0,0,.12); color: var(--taste-ink-glass); font: 600 15px/20px var(--taste-sans); letter-spacing: -.016em; cursor: pointer; transition: transform 350ms var(--taste-spring), background 250ms var(--taste-ease); }
+    button:hover, .h { background: rgba(255,255,255,.22); transform: scale(1.03); }
+    button:active, .p { background: rgba(255,255,255,.3); transform: scale(1.06); }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .sel { background: rgba(255,255,255,.94); color: #1d1d1f; box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+    .acc { background: var(--taste-accent); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), 0 4px 16px rgba(10,132,255,.4); }
+    button:disabled { opacity: .42; cursor: default; transform: none; }
+    .round { width: 48px; padding: 0; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+  <div class="g">
+    <button type="button">Rest</button><button type="button" class="h">Hover</button><button type="button" class="p">Press</button>
+    <button type="button" class="sel">Selected</button><button type="button" class="acc">Continue</button><button type="button" disabled>Disabled</button>
+    <button type="button" class="round" aria-label="Play"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1.8v14.4a1 1 0 0 0 1.5.9l11-7.2a1 1 0 0 0 0-1.8L3.5.9A1 1 0 0 0 2 1.8Z" fill="#fff"/></svg></button>
+    <button type="button" class="round" aria-label="Next"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M1 1.5v13l8-6.5-8-6.5Zm8 0v13l8-6.5-8-6.5Z" fill="#fff"/></svg></button>
+    <button type="button" class="round" aria-label="Previous"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M17 1.5v13L9 8l8-6.5Zm-8 0v13L1 8l8-6.5Z" fill="#fff"/></svg></button>
+  </div>
+</template>
+
+<template id="controls" data-name="Controls · segmented thumb, toggle and slider" data-w="520" data-h="300">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-wall); font-family: var(--taste-sans); color: var(--taste-ink-glass); }
+    .w { position: absolute; inset: 0; padding: 32px; display: grid; gap: 26px; align-content: center; }
+    .seg { position: relative; display: grid; grid-template-columns: repeat(3,1fr); height: 48px; padding: 4px; border-radius: 999px; background: var(--taste-glass-clear); backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim); }
+    .seg button { all: unset; position: relative; z-index: 1; display: grid; place-items: center; font: 600 15px/20px var(--taste-sans); letter-spacing: -.016em; cursor: pointer; border-radius: 999px; }
+    .seg button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; background: rgba(255,255,255,.34); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), 0 4px 14px rgba(0,0,0,.18); transition: transform 350ms var(--taste-spring); }
+    .line { display: flex; align-items: center; justify-content: space-between; font: 400 17px/22px var(--taste-sans); letter-spacing: -.022em; }
+    .tog { all: unset; position: relative; width: 62px; height: 38px; border-radius: 999px; background: var(--taste-glass); box-shadow: var(--taste-rim); cursor: pointer; transition: background 250ms var(--taste-ease); }
+    .tog:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .tog i { position: absolute; top: 4px; left: 4px; width: 46px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.96); box-shadow: 0 3px 10px rgba(0,0,0,.22); transform: scaleX(.67); transform-origin: left; transition: transform 350ms var(--taste-spring); }
+    .tog[aria-pressed=true] { background: var(--taste-accent); }
+    .tog[aria-pressed=true] i { transform: translateX(16px) scaleX(.67); }
+    .tog:active i { transform: scaleX(.86); }
+    .tog[aria-pressed=true]:active i { transform: translateX(8px) scaleX(.86); }
+    .sl { position: relative; height: 8px; border-radius: 999px; background: var(--taste-glass); box-shadow: inset 0 1px 2px rgba(0,0,0,.18); }
+    .sl b { position: absolute; left: 0; top: 0; bottom: 0; width: 62%; border-radius: 999px; background: rgba(255,255,255,.9); }
+    .sl i { position: absolute; left: 62%; top: 50%; width: 34px; height: 22px; margin: -11px 0 0 -17px; border-radius: 999px; background: #fff; box-shadow: 0 3px 12px rgba(0,0,0,.28); transition: transform 350ms var(--taste-spring); }
+    .sl:hover i { transform: scale(1.12); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+  <div class="w">
+    <div class="seg"><div class="thumb"></div><button type="button">Today</button><button type="button">Week</button><button type="button">Month</button></div>
+    <div class="line">Lyrics<button class="tog" type="button" aria-pressed="true" aria-label="Lyrics"><i></i></button></div>
+    <div class="line">Volume</div>
+    <div class="sl"><b></b><i></i></div>
+  </div>
+</template>
+<script>taste.setup('controls', (root) => {
+  const seg = root.querySelectorAll('.seg button'), th = root.querySelector('.thumb'), tog = root.querySelector('.tog');
+  const pick = (i) => { th.style.transform = 'translateX(' + (i * 100) + '%)'; };
+  const hs = [...seg].map((b, i) => { const f = () => pick(i); b.addEventListener('click', f); return [b, f]; });
+  const t = () => tog.setAttribute('aria-pressed', tog.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  tog.addEventListener('click', t);
+  return () => { hs.forEach(([b, f]) => b.removeEventListener('click', f)); tog.removeEventListener('click', t); };
+})</script>
+
+<template id="morph" data-name="Motion · bar to pill to card, one liquid shape" data-w="560" data-h="340">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-wall); position: relative; overflow: hidden; font-family: var(--taste-sans); }
+    .shape { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); background: var(--taste-glass); backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim), var(--taste-lift); overflow: hidden; color: var(--taste-ink-glass); animation: grow 9s infinite; }
+    .shape::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 80% at 30% -10%, rgba(255,255,255,.3), transparent 55%); pointer-events: none; }
+    .in { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 0 22px; opacity: 0; animation: show 9s infinite; white-space: nowrap; }
+    .art { flex: none; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg,#ff7e5f,#b06bff); }
+    .in b { display: block; font: 600 17px/22px var(--taste-sans); letter-spacing: .01em; }
+    .in span { display: block; font: 400 13px/18px var(--taste-sans); color: var(--taste-ink-glass-soft); letter-spacing: -.01em; }
+    @keyframes grow {
+      0%, 12% { width: 140px; height: 14px; border-radius: 7px; }
+      24%, 48% { width: 300px; height: 64px; border-radius: 32px; }
+      62%, 86% { width: 420px; height: 188px; border-radius: 34px; }
+      100% { width: 140px; height: 14px; border-radius: 7px; }
+    }
+    @keyframes show { 0%, 20% { opacity: 0; transform: translateY(8px); } 30%, 48% { opacity: 1; transform: none; } 56%, 100% { opacity: 0; transform: translateY(8px); } }
+    .in.big { animation-name: show2; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 28px; gap: 4px; }
+    @keyframes show2 { 0%, 60% { opacity: 0; transform: translateY(10px); } 70%, 86% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(10px); } }
+    .bar { height: 6px; width: 100%; border-radius: 3px; background: rgba(255,255,255,.28); margin-top: 14px; position: relative; } .bar::after { content: ""; position: absolute; inset: 0 40% 0 0; border-radius: 3px; background: #fff; }
+    .pause { position: absolute; right: 14px; bottom: 14px; border: 0; border-radius: 999px; padding: 7px 14px; font: 600 12px/16px var(--taste-sans); color: var(--taste-ink-glass); background: var(--taste-glass); backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim); cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    :host(.paused) .shape, :host(.paused) .in { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { .shape, .in { animation: none; } .shape { width: 300px; height: 64px; border-radius: 32px; } .in.small { opacity: 1; } }
+  </style>
+  <div class="shape">
+    <div class="in small"><div class="art"></div><div><b>Slow Tide</b><span>Marlow Reed</span></div></div>
+    <div class="in big"><b>Slow Tide</b><span>Marlow Reed · Low Season</span><div class="bar"></div></div>
+  </div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>taste.setup('morph', (root) => {
+  const b = root.querySelector('.pause'), host = root.host || root;
+  const on = () => { const p = host.classList.toggle('paused'); b.textContent = p ? 'Play' : 'Pause'; };
+  b.addEventListener('click', on); return () => b.removeEventListener('click', on);
+})</script>
+
+<template id="list" data-name="List row · a light page with glass-free rows" data-w="440">
+  <style>
+    :host { display: block; background: var(--taste-ground-soft); font-family: var(--taste-sans); color: var(--taste-ink); padding: 24px; }
+    .card { background: #fff; border-radius: 26px; padding: 8px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06); }
+    .row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 18px; transition: background 300ms var(--taste-ease); cursor: pointer; }
+    .row:hover { background: var(--taste-ground-soft); }
+    .row:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: -2px; }
+    .i { flex: none; width: 40px; height: 40px; border-radius: 12px; }
+    .row b { display: block; font: 600 17px/22px var(--taste-sans); letter-spacing: -.022em; }
+    .row span { display: block; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); letter-spacing: -.016em; }
+    .row a { margin-left: auto; color: var(--taste-link); font: 400 14px/20px var(--taste-sans); letter-spacing: -.016em; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+  <div class="card">
+    <div class="row" tabindex="0"><div class="i" style="background:linear-gradient(135deg,#4f8bff,#2fd0ae)"></div><div><b>Focus</b><span>Quiet until 9:00</span></div><a>Edit</a></div>
+    <div class="row" tabindex="0"><div class="i" style="background:linear-gradient(135deg,#ff7e5f,#ffd36b)"></div><div><b>Timer</b><span>4 minutes left</span></div><a>Open</a></div>
+    <div class="row" tabindex="0"><div class="i" style="background:linear-gradient(135deg,#b06bff,#4f8bff)"></div><div><b>Calendar</b><span>Design review at 2:30</span></div><a>View</a></div>
+  </div>
+</template>
+
+<template id="application" data-name="Application · Delos notice pill and call card" data-w="600" data-h="400">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-wall); position: relative; overflow: hidden; font-family: var(--taste-sans); color: var(--taste-ink-glass); }
+    .g { background: var(--taste-glass); backdrop-filter: var(--taste-blur); -webkit-backdrop-filter: var(--taste-blur); box-shadow: var(--taste-rim), var(--taste-lift); position: absolute; left: 50%; transform: translateX(-50%); }
+    .g::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 80% at 30% -10%, rgba(255,255,255,.3), transparent 55%); pointer-events: none; }
+    .pill { top: 22px; width: 280px; height: 56px; border-radius: 28px; display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #30d158; }
+    .pill b { font: 600 15px/20px var(--taste-sans); letter-spacing: -.016em; } .pill span { margin-left: auto; font: 400 15px/20px var(--taste-sans); color: var(--taste-ink-glass-soft); font-variant-numeric: tabular-nums; }
+    .card { top: 110px; width: 400px; height: 210px; border-radius: 34px; padding: 26px 28px; }
+    .card h4 { margin: 0; font: 600 24px/28px var(--taste-sans); letter-spacing: .009em; }
+    .card p { margin: 4px 0 0; font: 400 15px/20px var(--taste-sans); color: var(--taste-ink-glass-soft); letter-spacing: -.016em; }
+    .acts { position: absolute; left: 28px; right: 28px; bottom: 24px; display: flex; gap: 12px; }
+    .acts button { all: unset; box-sizing: border-box; flex: 1; height: 48px; display: grid; place-items: center; border-radius: 999px; font: 600 15px/20px var(--taste-sans); letter-spacing: -.016em; cursor: pointer; background: rgba(255,255,255,.18); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5); position: relative; z-index: 1; transition: transform 350ms var(--taste-spring), background 250ms var(--taste-ease); }
+    .acts button:hover { background: rgba(255,255,255,.26); transform: scale(1.03); }
+    .acts button:active { transform: scale(1.06); }
+    .acts button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .acts .ok { background: #30d158; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+  <div class="g pill"><i class="dot"></i><b>Call · Imani</b><span>02:41</span></div>
+  <div class="g card"><h4>Imani is calling</h4><p>From the studio, on Wi-Fi</p><div class="acts"><button type="button">Decline</button><button type="button" class="ok">Answer</button></div></div>
+</template>
+
+</body>
+</html>

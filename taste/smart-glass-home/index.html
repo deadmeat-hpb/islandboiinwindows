@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Smart-home glass panels</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>
+  :root { --canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
+  :root {
+    --taste-ground: #14181b;
+    --taste-glass: rgba(255,255,255,.14);
+    --taste-glass-deep: rgba(255,255,255,.07);
+    --taste-ink: #fdfdfd;
+    --taste-ink-soft: rgba(255,255,255,.72);
+    --taste-ink-faint: rgba(255,255,255,.52);
+    --taste-line: rgba(255,255,255,.12);
+    --taste-accent: #0f84f1;
+    --taste-sans: Inter, "Segoe UI Variable", system-ui, sans-serif;
+    --taste-radius: 28px;
+    --taste-radius-control: 999px;
+    --taste-ease: cubic-bezier(.2,.8,.2,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Smart-home glass panels
+Source:   source.webp (2000×1500 UI shot: a smart-home control panel floating as frosted glass in a dark room) · captured 2026-12-06
+          source.webp is the reference: not committed, remove it before sharing
+Feels:    soft, frosted and spacious; slate-blue glass over a dark room, one electric blue, big round shapes, white pills for "selected"
+Rules:    - Ground #14181b; glass = white 14% over blurred slate #5c6c79, 1px white 14% rim; radius 28 on panels, 999 on controls
+          - Ink #fdfdfd, secondary white 72%, faint white 52%; never pure grey text, never black text except inside a white pill
+          - One accent #0f84f1, only for "on" (toggles, active slider, selected action, today's bar); everything else stays slate
+          - Selected = a solid #fdfdfd pill with #14181b text; unselected = white 14% glass or bare text; nothing gets an outline
+          - Type 400 at 17/22 for card titles, 15/20 at 72% for subtitles, 40/44 at 300 for big numbers; tracking 0, no bold above 500
+          - Panels sit 12 apart, 20 padding inside; toggles 52×30; sliders 8 thick with a 20 round thumb; hover = +6% white, 160ms
+Swaps:    SF Pro (Apple, licensed) → Inter
+Avoid:    hard borders, drop shadows on cards, sharp corners under 14, a second accent colour, solid dark card fills, uppercase labels
+-->
+
+<!-- Source: the reference, shown once, whole. -->
+<template id="source" data-name="Source · smart-home panel, 2000×1500" data-w="720">
+  <style>
+    :host { display: block; background: #0a0b0d; color: var(--taste-ink-soft); font: 12px/16px var(--taste-sans); }
+    img { display: block; width: 100%; height: auto; }
+    p { margin: 0; padding: 10px 14px; }
+  </style>
+  <img src="source.webp" alt="The reference: a smart-home control panel in frosted glass over a dark room">
+  <p>source.webp · 2000×1500 · provided by the user, comparison only</p>
+</template>
+
+<template id="palette" data-name="Palette · slate glass, white and one blue" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; border-radius: 20px; overflow: hidden; }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; margin-top: 22px; }
+    .keys i { display: block; width: 28px; height: 28px; border-radius: 10px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+    .role { color: var(--taste-ink-faint); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:23;background:#0a0b0d"></div><div style="flex:12;background:#14181b"></div><div style="flex:9;background:#222629"></div><div style="flex:11;background:#41494f"></div><div style="flex:16;background:#515b63"></div><div style="flex:16;background:#5c6c79"></div><div style="flex:7;background:#718799"></div><div style="flex:3;background:#a0acb7"></div><div style="flex:2;background:#fdfdfd"></div><div style="flex:1;background:#0f84f1"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#0a0b0d"></i>#0a0b0d<div class="role">room · deepest shadow, 23%</div></div>
+      <div><i style="background:#14181b"></i>#14181b<div class="role">ground · walls, 12%</div></div>
+      <div><i style="background:#222629"></i>#222629<div class="role">track · off sliders, 9%</div></div>
+      <div><i style="background:#41494f"></i>#41494f<div class="role">glass · over dark, 11%</div></div>
+      <div><i style="background:#515b63"></i>#515b63<div class="role">glass · panel body, 16%</div></div>
+      <div><i style="background:#5c6c79"></i>#5c6c79<div class="role">glass · lit side, 16%</div></div>
+      <div><i style="background:#718799"></i>#718799<div class="role">glass · blue-lit tiles, 7%</div></div>
+      <div><i style="background:#a0acb7"></i>#a0acb7<div class="role">soft light · highlights, 3%</div></div>
+      <div><i style="background:#fdfdfd"></i>#fdfdfd<div class="role">ink and selected pill, 2%</div></div>
+      <div><i style="background:#0f84f1"></i>#0f84f1<div class="role">accent · on states only, 1%</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · one rounded sans, light to medium" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
+    .aa { font-size: 120px; line-height: .8; font-weight: 300; }
+    .set { font-size: 15px; line-height: 22px; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 22px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 22px; }
+    .weights span { font-size: 12px; font-weight: 400; color: var(--taste-ink-faint); }
+    .name { grid-column: 1 / -1; margin-top: 14px; font-size: 13px; color: var(--taste-ink-faint); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 °%</div>
+    <div class="weights">
+      <div style="font-weight:300">40.2% <span>300 · big readouts</span></div>
+      <div style="font-weight:400">Living room <span>400 · titles, labels, tabs</span></div>
+      <div style="font-weight:500">Messages <span>500 · panel headings</span></div>
+    </div>
+    <div class="name">Inter · stands in for SF Pro, which the source resembles</div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · readout to caption" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 240px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-faint); font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="row"><span style="font: 300 56px/56px var(--taste-sans)">19°</span><span class="label">dial readout · 300 · 56/56 · 0</span></div>
+  <div class="row"><span style="font: 300 40px/44px var(--taste-sans)">40.2%</span><span class="label">big number · 300 · 40/44 · 0</span></div>
+  <div class="row"><span style="font: 400 21px/26px var(--taste-sans)">Power Consumption</span><span class="label">panel title · 400 · 21/26 · 0</span></div>
+  <div class="row"><span style="font: 400 17px/22px var(--taste-sans)">Living Room</span><span class="label">tab, card title · 400 · 17/22 · 0</span></div>
+  <div class="row"><span style="font: 400 15px/20px var(--taste-sans); color: var(--taste-ink-soft)">Used for 2 hr 15 min</span><span class="label">subtitle · 400 · 15/20 · 72% white</span></div>
+  <div class="row"><span style="font: 400 13px/16px var(--taste-sans); color: var(--taste-ink-faint)">Last login at 8:02 AM</span><span class="label">caption · 400 · 13/16 · 52% white</span></div>
+</template>
+
+<template id="signature" data-name="Signature · panels floating in a dark room" data-w="960" data-h="520">
+  <style>
+    :host { display: block; position: relative; height: 100%; overflow: hidden; color: var(--taste-ink); font-family: var(--taste-sans);
+      background: radial-gradient(70% 90% at 30% 20%, #26323b 0%, #14181b 55%, #0a0b0d 100%); }
+    .light { position: absolute; left: -40px; top: 40px; width: 320px; height: 8px; background: linear-gradient(90deg,#e6b86a,transparent); transform: rotate(24deg); opacity: .7; filter: blur(1px); }
+    .floor { pointer-events: none; z-index: 0; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(0deg,#0a0b0d,transparent); }
+    .glass { position: absolute; left: 70px; top: 50px; width: 820px; height: 400px; border-radius: 40px; padding: 14px;
+      background: linear-gradient(160deg, rgba(113,135,153,.75), rgba(81,91,99,.7) 55%, rgba(65,73,79,.75));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,.28), 0 40px 80px rgba(0,0,0,.45);
+      display: grid; grid-template-columns: 250px 1fr 1fr; gap: 12px; }
+    .card { border-radius: 28px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 18px; position: relative; }
+    .card h3 { margin: 0; font: 400 19px/24px var(--taste-sans); }
+    .card p { margin: 2px 0 0; font: 400 14px/18px var(--taste-sans); color: var(--taste-ink-soft); }
+    .tog { position: absolute; right: 18px; top: 18px; width: 48px; height: 28px; border-radius: 999px; background: var(--taste-accent); }
+    .tog::after { content: ""; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+    .dial { position: relative; width: 190px; height: 190px; margin: 14px auto 0; }
+    .dial svg { position: absolute; inset: 0; }
+    .dial b { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 300 52px/52px var(--taste-sans); }
+    .dial b span { font: 400 15px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .chips { display: flex; gap: 8px; margin-top: 12px; }
+    .chip { flex: 1; height: 54px; border-radius: 18px; background: rgba(255,255,255,.14); font: 400 12px/54px var(--taste-sans); text-align: center; }
+    .chip.on { background: var(--taste-accent); }
+    .view { grid-column: 2 / 4; border-radius: 28px; overflow: hidden; position: relative;
+      background: linear-gradient(180deg,#8fa0ae 0%,#6d7f8e 55%,#4c5963 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+    .sofa { position: absolute; left: 80px; right: 60px; bottom: 36px; height: 92px; border-radius: 26px 26px 14px 14px; background: linear-gradient(180deg,#9aa6b0,#6f7c87); }
+    .sofa::before { content: ""; position: absolute; left: 14px; right: 14px; top: -34px; height: 50px; border-radius: 18px; background: linear-gradient(180deg,#a6b1ba,#84929d); }
+    .shelf { position: absolute; left: 170px; top: 70px; width: 220px; height: 10px; border-radius: 3px; background: #dfe6ea; opacity: .85; }
+    .live { position: absolute; left: 14px; top: 14px; padding: 6px 12px 6px 10px; border-radius: 999px; background: #fdfdfd; color: #14181b; font: 500 13px/16px var(--taste-sans); display: flex; gap: 6px; align-items: center; }
+    .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; }
+    .stat { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; }
+    .stat span { padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.22); font: 400 13px/16px var(--taste-sans); }
+    .tabs { z-index: 2; position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 999px;
+      background: rgba(81,91,99,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); font: 400 17px/22px var(--taste-sans); }
+    .tabs span { padding: 9px 18px; border-radius: 999px; color: var(--taste-ink-soft); }
+    .tabs span.sel { background: #fdfdfd; color: #14181b; }
+  </style>
+  <div class="light"></div>
+  <div class="glass" role="img" aria-label="A control panel drawn as frosted glass: air conditioner dial, a live room view, room tabs">
+    <div class="card">
+      <h3>Air Conditioner</h3><p>Living room</p><div class="tog"></div>
+      <div class="dial">
+        <svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="82" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8" stroke-linecap="round" stroke-dasharray="390 125" transform="rotate(135 95 95)"/><circle cx="95" cy="95" r="82" fill="none" stroke="#0f84f1" stroke-width="8" stroke-linecap="round" stroke-dasharray="120 395" transform="rotate(135 95 95)"/></svg>
+        <b>19°<span>°Celcius</span></b>
+      </div>
+      <div class="chips"><div class="chip on">Cooling</div><div class="chip">Airwaves</div><div class="chip">Heating</div></div>
+    </div>
+    <div class="view"><div class="live">Live</div><div class="stat"><span>355W</span><span>28°C</span><span>60%</span></div><div class="shelf"></div><div class="sofa"></div></div>
+  </div>
+  <div class="tabs"><span class="sel">Living Room</span><span>Bed Room</span><span>Kitchen</span><span>Garage</span></div>
+  <div class="floor"></div>
+</template>
+
+<template id="toggle" data-name="Toggle · off, on, hover, focus" data-w="440">
+  <style>
+    :host { display: block; background: linear-gradient(160deg,#5c6c79,#41494f); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .grid { display: grid; grid-template-columns: repeat(4, auto); gap: 14px 28px; justify-content: start; padding: 28px; align-items: center; }
+    .l { font-size: 12px; color: var(--taste-ink-soft); }
+    button { all: unset; box-sizing: border-box; width: 52px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.22); position: relative; cursor: pointer; transition: background-color 160ms var(--taste-ease); }
+    button::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform 200ms var(--taste-ease); }
+    button[aria-checked="true"] { background: var(--taste-accent); } button[aria-checked="true"]::after { transform: translateX(22px); }
+    button:hover, button.h { background: rgba(255,255,255,.3); } button[aria-checked="true"]:hover, button[aria-checked="true"].h { background: #2b95f7; }
+    button:focus-visible, button.f { outline: 2px solid #fdfdfd; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button, button::after { transition: none; } }
+  </style>
+  <div class="grid">
+    <span class="l">off</span><span class="l">on</span><span class="l">hover</span><span class="l">focus</span>
+    <button role="switch" aria-checked="false" aria-label="Off"></button><button role="switch" aria-checked="true" aria-label="On"></button><button class="h" role="switch" aria-checked="true" aria-label="Hover"></button><button class="f" role="switch" aria-checked="false" aria-label="Focus"></button>
+  </div>
+</template>
+<script>taste.setup('toggle', (root) => { const on = (e) => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true') }; root.addEventListener('click', on); return () => root.removeEventListener('click', on) })</script>
+
+<template id="pills" data-name="Pills · tabs, actions, monthly/weekly" data-w="620">
+  <style>
+    :host { display: block; background: linear-gradient(160deg,#5c6c79,#41494f); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .wrap { padding: 28px; display: grid; gap: 22px; }
+    .bar { display: inline-flex; align-items: center; gap: 4px; padding: 7px; border-radius: 999px; background: rgba(81,91,99,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); width: fit-content; }
+    button { all: unset; box-sizing: border-box; cursor: pointer; font: 400 17px/22px var(--taste-sans); color: var(--taste-ink-soft); padding: 10px 20px; border-radius: 999px; transition: background-color 160ms var(--taste-ease), color 160ms; }
+    button:hover { background: rgba(255,255,255,.12); color: var(--taste-ink); }
+    button[aria-pressed="true"] { background: #fdfdfd; color: #14181b; }
+    button:focus-visible { outline: 2px solid #fdfdfd; outline-offset: 2px; }
+    .seg button { font-size: 15px; padding: 8px 16px; }
+    .act { display: flex; gap: 10px; }
+    .act button { display: grid; justify-items: center; gap: 6px; width: 92px; height: 74px; border-radius: 20px; background: rgba(255,255,255,.14); font-size: 13px; line-height: 16px; padding-top: 14px; box-sizing: border-box; color: var(--taste-ink); }
+    .act button:hover { background: rgba(255,255,255,.22); }
+    .act button[aria-pressed="true"] { background: var(--taste-accent); color: #fff; }
+    .act i { font-style: normal; font-size: 20px; line-height: 20px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="bar" data-g><button aria-pressed="true">Living Room</button><button aria-pressed="false">Bed Room</button><button aria-pressed="false">Kitchen</button><button aria-pressed="false">Garage</button></div>
+    <div class="bar seg" data-g><button aria-pressed="true">Monthly</button><button aria-pressed="false">Weekly</button></div>
+    <div class="act" data-g><button aria-pressed="true"><i>✻</i>Cooling</button><button aria-pressed="false"><i>≋</i>Airwaves</button><button aria-pressed="false"><i>☀</i>Heating</button></div>
+  </div>
+</template>
+<script>taste.setup('pills', (root) => { const f = (e) => { const b = e.target.closest('button'); if (!b) return; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)) }; root.addEventListener('click', f); return () => root.removeEventListener('click', f) })</script>
+
+<template id="sliders" data-name="Slider · colour and intensity, bars" data-w="560">
+  <style>
+    :host { display: block; background: linear-gradient(160deg,#5c6c79,#41494f); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .card { margin: 24px; padding: 20px; border-radius: 28px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+    .head { display: flex; justify-content: space-between; align-items: center; font: 400 21px/26px var(--taste-sans); }
+    .row { display: flex; align-items: center; gap: 10px; margin-top: 18px; font: 400 17px/22px var(--taste-sans); }
+    .row em { font-style: normal; margin-left: auto; }
+    .track { position: relative; height: 8px; border-radius: 999px; background: rgba(0,0,0,.25); margin-top: 12px; }
+    .track.hue { background: linear-gradient(90deg,#8fc7ef,#c9a8f0,#f08fb0,#ff4f6e); }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--taste-accent); }
+    .thumb { position: absolute; top: 50%; width: 12px; height: 26px; border-radius: 6px; background: #fdfdfd; transform: translate(-50%,-50%); box-shadow: 0 0 0 3px rgba(15,132,241,.5); }
+    .lamp { margin-top: 20px; height: 56px; border-radius: 999px; background: rgba(255,255,255,.14); position: relative; overflow: hidden; }
+    .lamp i { position: absolute; left: 0; top: 0; bottom: 0; width: 72%; border-radius: 999px; background: #fdfdfd; }
+    .lamp b { position: absolute; right: 18px; top: 0; line-height: 56px; font: 500 17px/56px var(--taste-sans); }
+    .bars { display: flex; align-items: flex-end; gap: 12px; height: 120px; margin-top: 22px; }
+    .bars span { flex: 1; border-radius: 999px; background: rgba(255,255,255,.2); }
+    .bars span.on { background: var(--taste-accent); }
+  </style>
+  <div class="card">
+    <div class="head">Lightning<span style="width:48px;height:28px;border-radius:999px;background:#0f84f1;position:relative"><span style="position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff"></span></span></div>
+    <div class="row">◔ Soft light</div>
+    <div class="track hue"><div class="thumb" style="left:42%;box-shadow:none"></div></div>
+    <div class="row">☀ Intensity<em>80%</em></div>
+    <div class="track"><div class="fill" style="width:80%"></div><div class="thumb" style="left:80%"></div></div>
+    <div class="lamp"><i></i><b>70%</b></div>
+    <div class="bars"><span style="height:52%"></span><span class="on" style="height:100%"></span><span style="height:74%"></span><span style="height:38%"></span><span style="height:60%"></span></div>
+  </div>
+</template>
+
+<template id="setting-card" data-name="Card · glass setting row, rest and hover" data-w="560">
+  <style>
+    :host { display: block; background: linear-gradient(160deg,#5c6c79,#3a4349); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .stack { padding: 24px; display: grid; gap: 12px; }
+    .card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 28px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transition: background-color 160ms var(--taste-ease); }
+    .card:hover, .card.h { background: rgba(255,255,255,.18); }
+    .ico { width: 44px; height: 44px; border-radius: 16px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 20px; }
+    .t { flex: 1; } .t b { display: block; font: 400 17px/22px var(--taste-sans); } .t span { font: 400 14px/18px var(--taste-sans); color: var(--taste-ink-soft); }
+    .sw { width: 52px; height: 30px; border-radius: 999px; background: var(--taste-accent); position: relative; }
+    .sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+    .sw.off { background: rgba(255,255,255,.22); } .sw.off::after { right: auto; left: 3px; }
+    .av { display: flex; } .av i { width: 30px; height: 30px; border-radius: 50%; margin-left: -8px; border: 2px solid #5c6c79; background: linear-gradient(135deg,#f2c9a0,#c98f6a); } .av i:nth-child(2) { background: linear-gradient(135deg,#8a6a52,#4b3426); } .av i:nth-child(3) { background: linear-gradient(135deg,#9db4c6,#5d7488); }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  </style>
+  <div class="stack">
+    <div class="card"><div class="ico">◈</div><div class="t"><b>Biometric access</b><span>Security</span></div><div class="av"><i></i><i></i><i></i></div><div class="sw"></div></div>
+    <div class="card h"><div class="ico">☾</div><div class="t"><b>Night mode</b><span>Dims the room after sunset</span></div><div class="sw off"></div></div>
+  </div>
+</template>
+
+<template id="rail" data-name="Rail · icon pill, one selected" data-w="260" data-h="420">
+  <style>
+    :host { display: grid; place-items: center; height: 100%; background: radial-gradient(80% 80% at 30% 20%, #26323b, #14181b 70%, #0a0b0d); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .rail { display: grid; gap: 8px; padding: 10px; border-radius: 999px; background: rgba(81,91,99,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+    button { all: unset; box-sizing: border-box; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: var(--taste-ink-soft); cursor: pointer; transition: background-color 160ms var(--taste-ease), color 160ms; }
+    button:hover { background: rgba(255,255,255,.14); color: var(--taste-ink); }
+    button[aria-pressed="true"] { background: rgba(255,255,255,.26); color: #fff; }
+    button:focus-visible { outline: 2px solid #fdfdfd; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="rail" data-g><button aria-pressed="true" aria-label="Home">▦</button><button aria-pressed="false" aria-label="Search">⌕</button><button aria-pressed="false" aria-label="Stats">▥</button><button aria-pressed="false" aria-label="Alerts">♢</button><button aria-pressed="false" aria-label="Tune">⚌</button></div>
+</template>
+<script>taste.setup('rail', (root) => { const f = (e) => { const b = e.target.closest('button'); if (!b) return; root.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)) }; root.addEventListener('click', f); return () => root.removeEventListener('click', f) })</script>
+
+<template id="rise" data-name="Motion · glass cards settle in" data-w="520" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: radial-gradient(80% 90% at 30% 10%, #2a3640, #14181b 70%); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; padding: 24px 28px; }
+    .c { height: 150px; border-radius: 28px; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); padding: 16px; font: 400 15px/20px var(--taste-sans);
+      opacity: 0; transform: translateY(10px) scale(.97); filter: blur(6px); transition: opacity 520ms var(--taste-ease), transform 520ms var(--taste-ease), filter 520ms var(--taste-ease); }
+    .c b { display: block; font: 300 34px/38px var(--taste-sans); margin-top: 24px; }
+    .on .c { opacity: 1; transform: none; filter: none; }
+    .c:nth-child(2) { transition-delay: 70ms; } .c:nth-child(3) { transition-delay: 140ms; }
+    @media (prefers-reduced-motion: reduce) { .c { transition: none; opacity: 1; transform: none; filter: none; } }
+    .pause { position: absolute; right: 12px; bottom: 10px; font: 12px var(--taste-sans); background: none; border: 0; color: var(--taste-ink-faint); cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #fdfdfd; outline-offset: 2px; border-radius: 4px; }
+  </style>
+  <div class="row"><div class="c">Humidity<b>41.7%</b></div><div class="c">Power<b>355W</b></div><div class="c">Temp<b>28°C</b></div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('rise', (root) => {
+    const row = root.querySelector('.row'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { row.classList.add('on'); btn.hidden = true; return }
+    let on = false, paused = false
+    const tick = () => { if (paused) return; on = !on; row.classList.toggle('on', on) }
+    tick()
+    const id = setInterval(tick, 2000)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="application" data-name="Application · settings panel in the same glass" data-w="620">
+  <style>
+    :host { display: block; background: radial-gradient(90% 90% at 25% 10%, #2e3b46, #14181b 65%, #0a0b0d); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .win { margin: 28px; padding: 14px; border-radius: 40px; background: linear-gradient(160deg, rgba(113,135,153,.72), rgba(81,91,99,.68) 55%, rgba(65,73,79,.72)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,.28); }
+    h2 { margin: 6px 12px 14px; font: 500 21px/26px var(--taste-sans); }
+    .card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 28px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); margin-top: 10px; }
+    .t { flex: 1; } .t b { display: block; font: 400 17px/22px var(--taste-sans); } .t span { font: 400 14px/18px var(--taste-sans); color: var(--taste-ink-soft); }
+    .sw { width: 52px; height: 30px; border-radius: 999px; background: var(--taste-accent); position: relative; flex: none; }
+    .sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+    .sw.off { background: rgba(255,255,255,.22); } .sw.off::after { right: auto; left: 3px; }
+    .seg { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(0,0,0,.18); font: 400 15px/20px var(--taste-sans); flex: none; }
+    .seg span { padding: 7px 14px; border-radius: 999px; color: var(--taste-ink-soft); } .seg .sel { background: #fdfdfd; color: #14181b; }
+    .tabs { display: flex; justify-content: center; margin-top: 16px; }
+    .tabs div { display: inline-flex; gap: 4px; padding: 7px; border-radius: 999px; background: rgba(81,91,99,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font: 400 17px/22px var(--taste-sans); }
+    .tabs span { padding: 9px 18px; border-radius: 999px; color: var(--taste-ink-soft); } .tabs .sel { background: #fdfdfd; color: #14181b; }
+  </style>
+  <div class="win">
+    <h2>Island behaviour</h2>
+    <div class="card"><div class="t"><b>Music</b><span>The playing song as a pill and card</span></div><div class="sw"></div></div>
+    <div class="card"><div class="t"><b>Notification time</b><span>How long a notice stays before it slides away</span></div><div class="seg"><span>3 s</span><span class="sel">5 s</span><span>8 s</span></div></div>
+    <div class="card"><div class="t"><b>Caps Lock</b><span>Caps Lock turning on or off</span></div><div class="sw off"></div></div>
+    <div class="tabs"><div><span class="sel">General</span><span>Behaviour</span><span>Look</span><span>Power</span></div></div>
+  </div>
+</template>
+</body>
+</html>
